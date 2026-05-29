@@ -1,0 +1,170 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum SchoolFeesEnum {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  HIGH
+}
+
+enum StaffClass {
+  JSS1_A
+  JSS1_B
+  JSS1_C
+  JSS2_A
+  JSS2_B
+  JSS2_C
+  JSS3_A
+  JSS3_B
+  JSS3_C
+  SS1_A
+  SS1_B
+  SS1_C
+  SS2_A
+  SS2_B
+  SS2_C
+  SS3_A
+  SS3_B
+  SS3_C
+}
+
+enum AnnouncementAuthor {
+  PRINCIPAL
+  DIRECTOR
+}
+
+model User {
+  id         String   @id @default(uuid())
+  full_name  String
+  email      String   @unique
+  password   String
+  role       UserRole @default(STUDENT)
+  created_at DateTime @default(now())
+
+  staffProfile   Staff?
+  studentProfile Student?
+}
+
+model Staff {
+  id            String     @id @default(uuid())
+  user_id       String     @unique
+  subject       String
+  gender        Gender
+  phone_number  String
+  address       String
+  date_of_birth DateTime
+  staff_class   StaffClass
+  created_at    DateTime   @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  results StudentResult[]
+}
+
+model Student {
+  id                      String   @id @default(uuid())
+  user_id                 String   @unique
+  student_class           String
+  gender                  Gender
+  phone_number            String
+  address                 String
+  date_of_birth           DateTime
+  guardian                String
+  guardian_phone_number   String
+  enrolled_date           DateTime
+  created_at              DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  results StudentResult[]
+  schoolFees SchoolFees[]
+}
+
+model StudentResult {
+  id          String   @id @default(uuid())
+  student_id  String
+  staff_id    String
+
+  term        String
+  session     String
+  subject     String
+
+  ca_score    Int
+  exam_score  Int
+  total       Int
+
+  grade       String
+  remark      String
+
+  uploaded_at DateTime @default(now())
+
+  student Student @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  staff   Staff   @relation(fields: [staff_id], references: [id], onDelete: Cascade)
+
+  @@unique([student_id, subject, term, session])
+}
+
+model SchoolFees {
+  id          String           @id @default(uuid())
+  student_id  String
+
+  term        String
+  session     String
+
+  amount      Decimal
+  paid        Decimal
+  balance     Decimal
+
+  status      SchoolFeesEnum @default(UNPAID)
+
+  due_date    DateTime
+  paid_date   DateTime?
+
+  receipt_no  String @unique
+
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  student Student @relation(fields: [student_id], references: [id], onDelete: Cascade)
+}
+
+model Announcement {
+  id          String                 @id @default(uuid())
+  title       String
+  content     String
+
+  author      AnnouncementAuthor
+  category    String
+
+  priority    AnnouncementPriority @default(NORMAL)
+
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
