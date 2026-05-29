@@ -6,7 +6,7 @@ import {
   getSingleStudent,
   updateStudent,
   deleteStudent,
-} from "../controllers/student.controller.js";
+} from "../controllers/studentController.js";
 
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 

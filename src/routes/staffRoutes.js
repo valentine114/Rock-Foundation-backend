@@ -6,7 +6,7 @@ import {
   getSingleStaff,
   updateStaff,
   deleteStaff,
-} from "../controllers/staff.controller.js";
+} from "../controllers/staffController.js";
 
 
 import { authMiddleware } from "../middlewares/authMiddleware.js";

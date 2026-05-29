@@ -6,7 +6,7 @@ import {
   getSingleSchoolFees,
   updateSchoolFees,
   deleteSchoolFees,
-} from "../controllers/fees.controller.js";
+} from "../controllers/feesController.js";
 
 
 import { authMiddleware } from "../middlewares/authMiddleware.js";

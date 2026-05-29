@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-export function generateToken(user) {
+export function generateAccessToken(user) {
   const payload = {
     id: user.id,
     role: user.role,

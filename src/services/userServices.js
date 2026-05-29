@@ -1,5 +1,6 @@
-import prisma from "../prisma/prisma.js";
 import bcrypt from "bcrypt";
+import prisma from "../lib/prisma.js";
+import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 
 export const createUserService = async (data) => {
   const existingUser = await prisma.user.findUnique({
@@ -23,6 +24,44 @@ export const createUserService = async (data) => {
     },
   });
   return user;
+};
+
+export const loginService = async (data) => {
+  const { email, password } = data;
+
+  // find user
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new Error("Invalid email or password");
+  }
+
+  // compare password
+  const isMatch = await bcrypt.compare(
+    password,
+    user.password
+  );
+
+  if (!isMatch) {
+    throw new Error("Invalid email or password");
+  }
+
+  // generate tokens
+  const accessToken = generateAccessToken(user);
+  const refreshToken = generateRefreshToken(user);
+
+  return {
+    user: {
+      id: user.id,
+      full_name: user.full_name,
+      email: user.email,
+      role: user.role,
+    },
+    accessToken,
+    refreshToken,
+  };
 };
 
 export const getUsersService = async () => {

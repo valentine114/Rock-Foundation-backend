@@ -3,7 +3,7 @@ import prisma from "../lib/prisma.js";
 import {
   generateReceiptNumber,
   calculateFeeStatus,
-} from "../utils/fees.utils.js";
+} from "../utils/feesUtils.js";
 
 export const createSchoolFeesService =
   async (data) => {

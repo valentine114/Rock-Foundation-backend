@@ -4,7 +4,7 @@ import {
   getSingleStaffService,
   updateStaffService,
   deleteStaffService,
-} from "../services/userServices.js";
+} from "../services/staffServices.js";
 
 export const createStaff = async (req, res) => {
   try {
